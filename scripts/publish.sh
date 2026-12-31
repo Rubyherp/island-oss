@@ -75,8 +75,8 @@ notes="$out/notes.md"
 notarized=false
 if [[ "$(spctl -a -vvv "$app" 2>&1 || true)" == *[Nn]otarized* ]]; then notarized=true; fi
 if ! $notarized; then
-    printf '\nThis build is not notarized, so anyone downloading it has to clear the quarantine bit:\n'
-    printf '  xattr -dr com.apple.quarantine /Applications/Island.app\n'
+    printf '\nThis build is ad-hoc signed and not notarized by Apple.\n'
+    printf 'The release notes point downloaders to SHA256SUMS and Apple’s Gatekeeper guidance (https://support.apple.com/en-us/102445).\n'
 fi
 
 if ! $publish; then

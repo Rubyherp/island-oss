@@ -109,8 +109,8 @@ git push origin v1.15.0
 The Release workflow tests the tagged commit, builds the app and uploads
 `Island.dmg`, `Island-<version>.zip` and `SHA256SUMS` to a **draft** GitHub Release.
 GitHub attests both downloads except in private, individually owned repositories. Open the draft in GitHub Releases,
-check the notes and downloads, then click **Publish release**. Reruns can
-refresh drafts only. The CI build is ad-hoc signed and unnotarized.
+check the notes and downloads, then click **Publish release**. Reruns refresh drafts and
+skip already-published releases without modifying published assets. The CI build is ad-hoc signed and unnotarized.
 
 For a local build, run `./scripts/build.sh /private/tmp/island-release/Island.app`
 from a clean checkout of the tag. Run `./scripts/publish.sh` to preview the packages
@@ -118,12 +118,11 @@ or `./scripts/publish.sh --publish` to upload them. Replacing a draft's files lo
 changes their checksums and the CI attestations only cover the original files.
 
 **Notarization gate.** With a Developer ID in the keychain the release is notarized and the
-download just opens. Without one, `publish.sh` still packages and publishes, but says plainly in
-its output that a downloader has to clear the quarantine bit:
-
-```sh
-xattr -dr com.apple.quarantine /Applications/Island.app
-```
+download opens normally. Without one, `publish.sh` and CI still package an ad-hoc signed,
+unnotarized build, and the generated release notes direct downloaders to verify `SHA256SUMS`
+and follow [Apple’s guidance for opening an app from an unidentified developer](https://support.apple.com/en-us/102445)
+(System Settings → Privacy & Security → **Open Anyway** after inspecting the download) rather
+than stripping Gatekeeper quarantine attributes in Terminal.
 
 ## Update checks
 

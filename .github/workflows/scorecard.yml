@@ -28,6 +28,22 @@ jobs:
         with:
           persist-credentials: false
 
+      # Scorecard pretty-prints GITHUB_EVENT_PATH verbatim, which includes GitHub's pusher
+      # and repository owner email fields on push events. Mask any non-noreply emails and
+      # trim the event file to the three repository flags Scorecard actually reads.
+      - name: Sanitize event metadata for Scorecard
+        run: |
+          if [[ -n "${GITHUB_EVENT_PATH:-}" && -f "$GITHUB_EVENT_PATH" ]]; then
+            while IFS= read -r email; do
+              [[ -n "$email" ]] && printf '::add-mask::%s\n' "$email"
+            done < <(jq -r '[.. | objects | .email? | strings | select(length > 0 and (endswith("@users.noreply.github.com") | not))] | unique[]' "$GITHUB_EVENT_PATH")
+
+            tmp="$(mktemp)"
+            trap 'rm -f "$tmp"' EXIT
+            jq 'if .repository then {repository: {default_branch: .repository.default_branch, fork: .repository.fork, private: .repository.private}} else {} end' "$GITHUB_EVENT_PATH" > "$tmp"
+            cat "$tmp" > "$GITHUB_EVENT_PATH"
+          fi
+
       - uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5 # v2.6.0
         with:
           results_file: results.sarif

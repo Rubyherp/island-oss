@@ -96,7 +96,7 @@ cd island-oss
 open build/Island.app
 ```
 
-[Development and tests](docs/DEVELOPMENT.md) · [CI](docs/CI.md) · [Signing and releases](docs/RELEASE.md)
+[Development and tests](docs/DEVELOPMENT.md) · [CI](docs/CI.md) · [Signing and releases](docs/RELEASE.md) · [Contributing](CONTRIBUTING.md)
 
 ## License and branding
 

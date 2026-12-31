@@ -115,15 +115,21 @@ jobs:
               # A draft is invisible to everyone but the owner, so a bad one costs nothing.
               gh release create "$TAG" dist/Island.dmg "$zip" dist/SHA256SUMS \
                 --verify-tag --draft --title "Island ${ISLAND_VERSION}" --notes-file dist/notes.md
+              gh release view "$TAG" --json url --jq '"draft: " + .url'
               ;;
             true)
               # Re-running a failed release replaces its draft assets; nothing was downloadable yet.
               gh release upload "$TAG" dist/Island.dmg "$zip" dist/SHA256SUMS --clobber
               gh release edit "$TAG" --title "Island ${ISLAND_VERSION}" --notes-file dist/notes.md
+              gh release view "$TAG" --json url --jq '"draft: " + .url'
               ;;
             false)
-              printf '::error::%s is already published; a published asset is not replaced by CI\n' "$TAG" >&2
+              # Published assets stay immutable in CI so checksums held by downloaders never drift.
+              printf '::notice::%s is already published; skipping release update without modifying published assets\n' "$TAG"
+              gh release view "$TAG" --json url --jq '"published (skipped): " + .url'
+              ;;
+            *)
+              printf '::error::unexpected release state for %s: %s\n' "$TAG" "$state" >&2
               exit 1
               ;;
           esac
-          gh release view "$TAG" --json url --jq '"draft: " + .url'

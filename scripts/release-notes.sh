@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Cuts the release notes for one version: the CHANGELOG section, an install block, and — when the
-# build is not notarized — the step that clears the quarantine bit.
+# build is not notarized — checksum verification and Apple Gatekeeper guidance.
 #
 # WHY a script instead of a block inside publish.sh: publish.sh feeds `gh release create
 # --notes-file` and CI posts the same text elsewhere. Two copies of this wording drift the moment
@@ -75,7 +75,6 @@ mkdir -p "${out:h}"
     printf '3. Open it. Island lives in the menu bar and in the notch.\n\n'
     printf 'Compare `shasum -a 256 Island.dmg` (or the ZIP filename) with its entry in `SHA256SUMS`.\n'
     if ! $notarized; then
-        printf '\nThis build is **not notarized by Apple**, so macOS refuses the first launch. Clear the quarantine bit once:\n\n'
-        printf '```sh\nxattr -dr com.apple.quarantine /Applications/Island.app\n```\n'
+        printf '\nThis build is **ad-hoc signed and not notarized by Apple**. Verify the download against `SHA256SUMS` and review [Apple’s guidance](https://support.apple.com/en-us/102445) (System Settings → Privacy & Security → **Open Anyway**) if macOS blocks the first launch.\n'
     fi
 } > "$out"
