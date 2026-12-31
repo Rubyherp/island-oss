@@ -1,6 +1,6 @@
 name: Scorecard
 
-# Retain the report in Actions for five days.
+# Upload results to GitHub Code Scanning and retain the artifact in Actions for five days.
 on:
   workflow_dispatch:
   branch_protection_rule:
@@ -17,6 +17,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
+      # Upload SARIF results to GitHub Code Scanning.
+      security-events: write
       # Scorecard queries issues and associated PRs alongside commit history.
       contents: read
       issues: read
@@ -51,3 +53,7 @@ jobs:
           path: results.sarif
           retention-days: 5
           if-no-files-found: error
+
+      - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: results.sarif
