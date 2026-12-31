@@ -3919,6 +3919,19 @@ enum ScreenWatchRules {
     /// it, one while collapsed, where only the peek and the OCR path ever see a frame.
     static func frameRate(panelVisible: Bool) -> Int32 { panelVisible ? 10 : 1 }
 
+    /// ScreenCaptureKit's `SCShareableContent` triggers macOS's Screen Recording dialog whenever
+    /// permission is missing, so window queries must stay gated behind `CGPreflightScreenCaptureAccess()`.
+    static func shouldQueryShareableContent(hasPermission: Bool) -> Bool {
+        hasPermission
+    }
+
+    /// Re-activating Island (for example opening Settings or dismissing a system alert) should
+    /// only refresh the window list passively when permission is already granted, no stream is
+    /// running, the Watch picker is visible, and no windows have been loaded yet.
+    static func shouldRefreshOnActivate(hasPermission: Bool, isStreaming: Bool, isPickerVisible: Bool, hasWindows: Bool) -> Bool {
+        hasPermission && !isStreaming && isPickerVisible && !hasWindows
+    }
+
     static func shouldIncludeWindow(title: String, appName: String, width: CGFloat, height: CGFloat, isIsland: Bool) -> Bool {
         if isIsland { return false }
         if width < 100 || height < 80 { return false }

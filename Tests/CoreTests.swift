@@ -738,6 +738,15 @@ struct CoreTests {
         // A collapsed panel cannot draw the capture, so the stream runs at a tenth of the rate.
         assert(ScreenWatchRules.frameRate(panelVisible: true) == 10)
         assert(ScreenWatchRules.frameRate(panelVisible: false) == 1)
+        // Never query ScreenCaptureKit without Screen Recording permission or passively on focus changes.
+        assert(!ScreenWatchRules.shouldQueryShareableContent(hasPermission: false))
+        assert(ScreenWatchRules.shouldQueryShareableContent(hasPermission: true))
+        assert(!ScreenWatchRules.shouldRefreshOnActivate(hasPermission: false, isStreaming: false, isPickerVisible: false, hasWindows: false))
+        assert(!ScreenWatchRules.shouldRefreshOnActivate(hasPermission: false, isStreaming: false, isPickerVisible: true, hasWindows: false))
+        assert(!ScreenWatchRules.shouldRefreshOnActivate(hasPermission: true, isStreaming: false, isPickerVisible: false, hasWindows: false))
+        assert(!ScreenWatchRules.shouldRefreshOnActivate(hasPermission: true, isStreaming: true, isPickerVisible: true, hasWindows: false))
+        assert(!ScreenWatchRules.shouldRefreshOnActivate(hasPermission: true, isStreaming: false, isPickerVisible: true, hasWindows: true))
+        assert(ScreenWatchRules.shouldRefreshOnActivate(hasPermission: true, isStreaming: false, isPickerVisible: true, hasWindows: false))
         // 6. Keep Awake duration badges.
         assert(AwakeDuration.badgeText(minutes: 30, indefinite: false) == "30m")
         assert(AwakeDuration.badgeText(minutes: 90, indefinite: false) == "1h30m")

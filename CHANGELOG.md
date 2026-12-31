@@ -9,6 +9,12 @@ Versions through 1.15.0 predate this repository’s initial source snapshot.
 
 ## [Unreleased]
 
+## [1.15.2] — 2026-12-31
+
+### Fixed
+
+- Opening Settings or activating Island no longer triggers repeated macOS Screen Recording prompts before you opt into Screen Watch.
+
 ## [1.15.1] — 2026-12-31
 
 ### Changed

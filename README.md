@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <code>v1.15.1</code> &nbsp; <code>macOS 14+</code> &nbsp; <code>Apple Silicon</code>
+  <code>v1.15.2</code> &nbsp; <code>macOS 14+</code> &nbsp; <code>Apple Silicon</code>
 </p>
 
 <p align="center">

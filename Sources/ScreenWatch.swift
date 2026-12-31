@@ -19,7 +19,7 @@ struct WatchWindowInfo: Identifiable, Equatable {
 }
 
 final class ScreenWatchManager: NSObject, ObservableObject, SCStreamOutput, SCStreamDelegate {
-    @Published private(set) var hasPermission: Bool = true
+    @Published private(set) var hasPermission: Bool = false
     @Published private(set) var availableWindows: [WatchWindowInfo] = []
     @Published private(set) var activeTarget: WatchWindowInfo? = nil
     @Published private(set) var currentFrame: NSImage? = nil
@@ -32,6 +32,7 @@ final class ScreenWatchManager: NSObject, ObservableObject, SCStreamOutput, SCSt
     private var stream: SCStream?
     private var streamConfiguration: SCStreamConfiguration?
     private var isThrottled = false
+    private var isPickerVisible = false
     private let captureQueue = DispatchQueue(label: "local.island.screencapture", qos: .userInteractive)
     private let ciContext = CIContext(options: [.useSoftwareRenderer: false])
     private var isDispatched = false
@@ -45,8 +46,14 @@ final class ScreenWatchManager: NSObject, ObservableObject, SCStreamOutput, SCSt
             object: nil,
             queue: .main
         ) { [weak self] _ in
-            guard let self, !self.isStreaming else { return }
-            if !self.hasPermission || self.availableWindows.isEmpty {
+            guard let self else { return }
+            let granted = self.checkPermission()
+            if ScreenWatchRules.shouldRefreshOnActivate(
+                hasPermission: granted,
+                isStreaming: self.isStreaming,
+                isPickerVisible: self.isPickerVisible,
+                hasWindows: !self.availableWindows.isEmpty
+            ) {
                 self.refreshWindows()
             }
         }
@@ -56,6 +63,10 @@ final class ScreenWatchManager: NSObject, ObservableObject, SCStreamOutput, SCSt
         if let activeObserver {
             NotificationCenter.default.removeObserver(activeObserver)
         }
+    }
+
+    func setPickerVisible(_ visible: Bool) {
+        isPickerVisible = visible
     }
 
     @discardableResult
@@ -77,11 +88,25 @@ final class ScreenWatchManager: NSObject, ObservableObject, SCStreamOutput, SCSt
             NSWorkspace.shared.open(url)
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
-            self?.refreshWindows()
+            self?.checkPermission()
         }
     }
 
     func refreshWindows() {
+        let granted = checkPermission()
+        guard ScreenWatchRules.shouldQueryShareableContent(hasPermission: granted) else {
+            let clear = { [weak self] in
+                self?.availableWindows = []
+                self?.isLoadingWindows = false
+            }
+            if Thread.isMainThread {
+                clear()
+            } else {
+                DispatchQueue.main.async(execute: clear)
+            }
+            return
+        }
+
         if Thread.isMainThread {
             isLoadingWindows = true
         } else {
@@ -363,9 +388,13 @@ struct WatchPIPView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onAppear {
+            watcher.setPickerVisible(true)
             if !watcher.isStreaming {
                 watcher.refreshWindows()
             }
+        }
+        .onDisappear {
+            watcher.setPickerVisible(false)
         }
     }
 
@@ -376,11 +405,11 @@ struct WatchPIPView: View {
                 .foregroundStyle(tint)
             Text("Watch any window live in the notch.")
                 .font(.system(size: 11, weight: .semibold))
-            Text("Allow Island in System Settings → Privacy & Security → Screen & System Audio Recording.")
+            Text("Allow Island in System Settings → Privacy & Security → Screen & System Audio Recording, then quit and reopen Island.")
                 .font(.system(size: 8.5))
                 .foregroundStyle(.gray)
                 .multilineTextAlignment(.center)
-                .lineLimit(2)
+                .lineLimit(3)
 
             HStack(spacing: 8) {
                 Button("Open System Settings") {
