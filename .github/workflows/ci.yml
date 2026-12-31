@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One gate per ref: pushes queue behind each other because they share a key, while a
+# pull-request run is cancelled by the next push to the same branch instead of burning
+# four minutes on a revision nobody will merge.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  gate:
+    # xcode-27, not macos-latest: Sources/FocusAudio.swift calls
+    # AVAudioEngine.connectNode(_:to:format:), which only exists in the macOS 27 SDK.
+    # `if #available` guards that call at runtime, not symbol lookup at compile time, so
+    # the Xcode 26 image fails to build the app even though it would run fine on 14.
+    runs-on: xcode-27
+    timeout-minutes: 20
+    steps:
+      # Pinned to a commit, not a tag: a tag can be moved under the repository, and this job
+      # runs on every pull request. The comment beside each SHA says which release it is.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Nothing in the gate pushes; the checkout has no reason to hold a token.
+          persist-credentials: false
+
+      # The suites all compile through build/ModuleCache, and test-layout.sh alone compiles
+      # all of Sources. Keying on the Sources hash means a docs-only change reuses the
+      # modules instead of paying the full compile again; the prefix keeps a stale entry
+      # usable as a warm start rather than a miss.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: build/ModuleCache
+          # Architecture in the key too: the cache holds compiled modules for one target.
+          key: ${{ runner.os }}-${{ runner.arch }}-modulecache-${{ hashFiles('Sources/**/*.swift') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-modulecache-
+
+      # One entry point: the shipping typecheck plus all thirteen suites, with the tally.
+      - run: ./scripts/test-all.sh
+
+      - run: ./scripts/check-version.sh

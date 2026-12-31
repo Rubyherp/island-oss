@@ -1,0 +1,16 @@
+build/
+dist/
+.DS_Store
+.env
+.env.*
+!.env.example
+*.p12
+*.p8
+*.key
+*.mobileprovision
+
+# Local development tools
+.hermes/
+.serena/
+.slim/
+.superpowers/
