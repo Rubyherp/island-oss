@@ -5,9 +5,16 @@ based on [Keep a Changelog](https://keepachangelog.com). `scripts/release.sh` pr
 Unreleased section and bumps the version in one step, so add entries here rather than rewriting
 history.
 
-Earlier releases are documented in the commit log.
+Versions through 1.15.0 predate this repository’s initial source snapshot.
 
 ## [Unreleased]
+
+## [1.15.1] — 2026-12-31
+
+### Changed
+
+- Island now checks this repository for updates. An unavailable release no longer reports that your copy is up to date.
+- The app bundle includes the GPLv3 license, branding policy and contributor credits.
 
 ### Fixed
 
