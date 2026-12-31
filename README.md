@@ -405,3 +405,14 @@ notifications, place widgets on the lock screen, or edit events already in your 
 only calendar write is a new event you type into the quick-add field yourself. Spotify favourites
 are not supported; its album artwork is. Where a player cannot do something, Island says so
 rather than pretending.
+
+## License and branding
+
+Copyright © 2026 Rubyherp and the [Island contributors](AUTHORS.md).
+
+Island’s software and documentation are licensed under the
+[GNU General Public License, version 3 only](LICENSE) (`GPL-3.0-only`).
+Island comes without warranty to the extent permitted by law.
+
+The Island name and logo are reserved separately. See [Branding](BRANDING.md)
+for logo permissions and how to distribute a modified app under your own name.

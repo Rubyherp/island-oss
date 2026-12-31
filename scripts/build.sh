@@ -65,6 +65,7 @@ sign_path() {
 mkdir -p "$APP/Contents/MacOS"
 mkdir -p "$APP/Contents/Resources"
 cp Assets/Island.icns "$APP/Contents/Resources/Island.icns"
+cp LICENSE BRANDING.md AUTHORS.md "$APP/Contents/Resources/"
 xcrun swiftc -target "$(uname -m)-apple-macosx14.0" -module-cache-path "$PWD/build/ModuleCache" Sources/*.swift -parse-as-library -O -o "$APP/Contents/MacOS/Island" -framework AppKit -framework SwiftUI -framework IOKit -framework CoreAudio -framework QuartzCore -framework Accelerate -framework QuickLookUI -framework QuickLookThumbnailing -framework EventKit -framework ScreenCaptureKit -framework CoreMedia -framework AVFoundation -framework Vision -framework PDFKit -framework CoreWLAN
 xcrun swiftc -target "$(uname -m)-apple-macosx14.0" -O Browser/Host/main.swift -o "$APP/Contents/MacOS/IslandBrowserHost"
 sign_path "$APP/Contents/MacOS/IslandBrowserHost"
