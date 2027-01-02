@@ -46,6 +46,8 @@ weather, reminders, camera tools and system controls.
 
 ## Installation
 
+### Download the DMG
+
 The DMG is for **Apple Silicon Macs running macOS 14 or later**. The audio visualizer
 requires 14.2 and per-app volume requires 14.4. Testing has focused on macOS 26.
 
@@ -72,6 +74,21 @@ grep '  Island[.]dmg$' SHA256SUMS | shasum -a 256 -c -
 Look for `Island.dmg: OK`. This checks that the file matches the release checksum.
 
 </details>
+
+### Homebrew
+
+With Xcode 27 selected, Homebrew can build the latest commit on `main`.
+Quit any running copy of Island first.
+
+```sh
+brew tap Rubyherp/island https://github.com/Rubyherp/island-oss.git
+brew install --HEAD Rubyherp/island/island
+island
+```
+
+The `island` command opens Homebrew’s copy. Any copy in Applications stays separate.
+To update, quit Island, run `brew upgrade --fetch-HEAD Rubyherp/island/island`, then
+run `island` again. The build is ad-hoc signed, so macOS may ask for permissions again.
 
 ## Privacy and permissions
 
