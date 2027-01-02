@@ -60,8 +60,7 @@ brew install --cask Rubyherp/island/island
 Open **Island** from Applications. To update, quit Island and run
 `brew upgrade --cask Rubyherp/island/island`.
 
-The cask downloads the same ad-hoc signed DMG as the manual install. If macOS
-blocks the first launch, review [Apple’s guidance](https://support.apple.com/en-us/102445).
+If macOS blocks Island, follow the [first-launch steps](#if-macos-blocks-island).
 
 ### Download the DMG
 
@@ -72,10 +71,19 @@ requires 14.2 and per-app volume requires 14.4. Testing has focused on macOS 26.
 2. Open the disk image, drag **Island** to **Applications**, then eject the disk image.
 3. Open **Island** from Applications. Pick your sections in the welcome guide. Use the capsule in the menu bar to reopen the panel, change settings or quit.
 
-> [!IMPORTANT]
-> This build is ad-hoc signed and has no Apple notarization. If macOS blocks the first launch
-> because it cannot verify the developer, check the download and review
-> [Apple’s guidance](https://support.apple.com/en-us/102445) before deciding whether to open it.
+### If macOS blocks Island
+
+The Homebrew cask and DMG both install an ad-hoc signed app that Apple hasn’t
+notarized. If macOS says it can’t verify Island, follow these steps only if you
+trust the download and got it from the official tap or release linked above.
+
+1. Try opening **Island** from **Applications**, then dismiss the warning.
+2. Open **Apple menu  → System Settings → Privacy & Security**.
+3. Scroll down to **Security**. Find the message about **Island** and click **Open Anyway**.
+4. Authenticate if prompted, then confirm that you want to open **Island**.
+
+If macOS reports malware or says the app is damaged, stop and follow
+[Apple’s guidance](https://support.apple.com/en-us/102445).
 
 <details>
 <summary>Verify the DMG with SHA-256</summary>
