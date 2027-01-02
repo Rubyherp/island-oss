@@ -117,11 +117,15 @@ from a clean checkout of the tag. Run `./scripts/publish.sh` to preview the pack
 or `./scripts/publish.sh --publish` to upload them. Replacing a draft's files locally
 changes their checksums and the CI attestations only cover the original files.
 
-**Homebrew cask.** After publishing a stable release, update `version` (without
-the leading `v`) and `sha256` in [Casks/island.rb](../Casks/island.rb). Use the
-`Island.dmg` entry in the release’s `SHA256SUMS`. Verify the downloaded DMG against
-that checksum before merging the change into `main`. Homebrew users get the new
-version on their next cask upgrade.
+**Homebrew cask.** Publishing a stable release triggers [Update Homebrew cask](../.github/workflows/cask.yml).
+It reads GitHub’s latest stable release, verifies the downloaded `Island.dmg` against
+`SHA256SUMS`, and updates the version and checksum in `Casks/island.rb`. The workflow
+runs CI on a temporary branch and fast-forwards `main` only after CI passes.
+Drafts and prereleases do not trigger updates. A changed checksum for the same
+version or a downgrade fails the run. Publish a new version for a changed DMG.
+
+If assets were missing, CI failed, or `main` moved during CI, resolve the issue and
+run `gh workflow run cask.yml --ref main` to retry. An up-to-date cask makes no commit.
 
 **Notarization gate.** With a Developer ID in the keychain the release is notarized and the
 download opens normally. Without one, `publish.sh` and CI still package an ad-hoc signed,

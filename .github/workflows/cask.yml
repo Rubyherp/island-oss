@@ -1,0 +1,75 @@
+name: Update Homebrew cask
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: island-cask
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' || github.event_name == 'release' && !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: write
+      actions: write # Dispatch the existing CI gate on the candidate commit.
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Verify the latest stable DMG and prepare the cask
+        id: prepare
+        run: |
+          tag=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          gh release download "$tag" -p Island.dmg -p SHA256SUMS -D "$RUNNER_TEMP"
+          python3 scripts/update-cask.py "$tag" "$RUNNER_TEMP"
+          ruby -c Casks/island.rb
+          if ! git diff --quiet -- Casks/island.rb; then
+            echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Run CI and fast-forward main only after it passes
+        if: steps.prepare.outputs.tag != ''
+        env:
+          TAG: ${{ steps.prepare.outputs.tag }}
+        shell: bash
+        run: |
+          gh auth setup-git
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Update Homebrew cask to $TAG" -- Casks/island.rb
+          sha=$(git rev-parse HEAD)
+          branch="automation/cask-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          git push origin "HEAD:refs/heads/$branch"
+          trap 'git push --force-with-lease="refs/heads/$branch:$sha" origin ":refs/heads/$branch" || true' EXIT
+
+          # A GITHUB_TOKEN push does not trigger CI automatically.
+          gh workflow run ci.yml --ref "$branch"
+          while true; do
+            result=$(gh run list --workflow ci.yml --branch "$branch" --commit "$sha" \
+              --event workflow_dispatch --limit 1 --json conclusion --jq '.[0].conclusion // ""')
+            case "$result" in
+              success) break ;;
+              "") sleep 20 ;;
+              *) echo "::error::CI finished with $result"; exit 1 ;;
+            esac
+          done
+
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          if [[ "$latest" != "$TAG" ]]; then
+            echo "Superseded by another release."
+            exit 0
+          fi
+          git push origin HEAD:refs/heads/main
