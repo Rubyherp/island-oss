@@ -119,12 +119,13 @@ changes their checksums and the CI attestations only cover the original files.
 
 **Homebrew cask.** Publishing a stable release triggers [Update Homebrew cask](../.github/workflows/cask.yml).
 It reads GitHub’s latest stable release, verifies the downloaded `Island.dmg` against
-`SHA256SUMS`, and updates the version and checksum in `Casks/island.rb`. The workflow
-runs CI on a temporary branch and fast-forwards `main` only after CI passes.
+`SHA256SUMS`, and updates the version and checksum in `Casks/island.rb`. Open the link
+in the workflow summary to create the pull request. Review the diff and merge
+after CI passes to make the update available through Homebrew.
 Drafts and prereleases do not trigger updates. A changed checksum for the same
 version or a downgrade fails the run. Publish a new version for a changed DMG.
 
-If assets were missing, CI failed, or `main` moved during CI, resolve the issue and
+If release assets were missing, upload them and
 run `gh workflow run cask.yml --ref main` to retry. An up-to-date cask makes no commit.
 
 **Notarization gate.** With a Developer ID in the keychain the release is notarized and the
