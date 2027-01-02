@@ -19,15 +19,19 @@ def update(tag, assets, cask):
     text = cask.read_text()
     pattern = r'^  version "([0-9]+\.[0-9]+\.[0-9]+)"\n  sha256 "([0-9a-f]{64})"$'
     [(current, checksum)] = re.findall(pattern, text, re.MULTILINE)
-    if version == current:
-        if digest != checksum:
-            raise ValueError("Published DMG changed for the same version")
-        print(f"Cask is current at {tag}")
-        return
+    if version == current and digest != checksum:
+        raise ValueError("Published DMG changed for the same version")
     if tuple(map(int, version.split("."))) < tuple(map(int, current.split("."))):
         raise ValueError("Refusing to downgrade the cask")
     replacement = f'  version "{version}"\n  sha256 "{digest}"'
-    cask.write_text(re.sub(pattern, replacement, text, flags=re.MULTILINE))
+    marker = "  # Updated by .github/workflows/cask.yml from the latest stable release."
+    if marker not in text.splitlines():
+        replacement = marker + "\n" + replacement
+    updated = re.sub(pattern, lambda _: replacement, text, flags=re.MULTILINE)
+    if updated == text:
+        print(f"Cask is current at {tag}")
+        return
+    cask.write_text(updated)
     print(f"Updated cask from {current} to {version}")
 
 
