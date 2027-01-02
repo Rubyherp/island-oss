@@ -1,4 +1,5 @@
 cask "island" do
+  # Updated by .github/workflows/cask.yml from the latest stable release.
   version "1.15.2"
   sha256 "22e183401dd4a3d69749113085d8c6d39fe8f1e61c4737d5c97dcb987b867225"
 
