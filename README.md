@@ -46,6 +46,23 @@ weather, reminders, camera tools and system controls.
 
 ## Installation
 
+### Homebrew (no Xcode required)
+
+On Apple Silicon Macs running macOS 14 or later, install the latest packaged release
+in Applications. Quit Island first. If you already installed the DMG, move that copy
+out of Applications before installing the cask.
+
+```sh
+brew tap Rubyherp/island https://github.com/Rubyherp/island-oss.git
+brew install --cask Rubyherp/island/island
+```
+
+Open **Island** from Applications. To update, quit Island and run
+`brew upgrade --cask Rubyherp/island/island`.
+
+The cask downloads the same ad-hoc signed DMG as the manual install. If macOS
+blocks the first launch, review [Apple’s guidance](https://support.apple.com/en-us/102445).
+
 ### Download the DMG
 
 The DMG is for **Apple Silicon Macs running macOS 14 or later**. The audio visualizer
@@ -75,19 +92,19 @@ Look for `Island.dmg: OK`. This checks that the file matches the release checksu
 
 </details>
 
-### Homebrew
+### Homebrew (build from source)
 
 With Xcode 27 selected, Homebrew can build the latest commit on `main`.
 Quit any running copy of Island first.
 
 ```sh
 brew tap Rubyherp/island https://github.com/Rubyherp/island-oss.git
-brew install --HEAD Rubyherp/island/island
+brew install --formula --HEAD Rubyherp/island/island
 island
 ```
 
 The `island` command opens Homebrew’s copy. Any copy in Applications stays separate.
-To update, quit Island, run `brew upgrade --fetch-HEAD Rubyherp/island/island`, then
+To update, quit Island, run `brew upgrade --formula --fetch-HEAD Rubyherp/island/island`, then
 run `island` again. The build is ad-hoc signed, so macOS may ask for permissions again.
 
 ## Privacy and permissions

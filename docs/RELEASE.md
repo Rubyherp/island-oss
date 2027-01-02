@@ -117,6 +117,12 @@ from a clean checkout of the tag. Run `./scripts/publish.sh` to preview the pack
 or `./scripts/publish.sh --publish` to upload them. Replacing a draft's files locally
 changes their checksums and the CI attestations only cover the original files.
 
+**Homebrew cask.** After publishing a stable release, update `version` (without
+the leading `v`) and `sha256` in [Casks/island.rb](../Casks/island.rb). Use the
+`Island.dmg` entry in the release’s `SHA256SUMS`. Verify the downloaded DMG against
+that checksum before merging the change into `main`. Homebrew users get the new
+version on their next cask upgrade.
+
 **Notarization gate.** With a Developer ID in the keychain the release is notarized and the
 download opens normally. Without one, `publish.sh` and CI still package an ad-hoc signed,
 unnotarized build, and the generated release notes direct downloaders to verify `SHA256SUMS`
