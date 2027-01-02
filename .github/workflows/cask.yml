@@ -19,6 +19,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
+      pull-requests: write
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -39,19 +40,35 @@ jobs:
             echo "tag=$tag" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Prepare a branch for review
+      - name: Open or reuse the release pull request
         if: steps.prepare.outputs.tag != ''
         env:
           TAG: ${{ steps.prepare.outputs.tag }}
         shell: bash
         run: |
           gh auth setup-git
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m "Update Homebrew cask to $TAG" -- Casks/island.rb
-          branch="automation/cask-$TAG-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-          git push origin "HEAD:refs/heads/$branch"
-          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$branch?expand=1"
-          echo "### [Open the $TAG cask pull request]($url)" >> "$GITHUB_STEP_SUMMARY"
-          echo "Review the version and checksum, then merge after CI passes." >> "$GITHUB_STEP_SUMMARY"
-          echo "::notice::Open the cask pull request at $url"
+          branch="automation/cask-$TAG"
+          title="Update Homebrew cask to $TAG"
+          if git ls-remote --exit-code origin "refs/heads/$branch" > /dev/null; then
+            git fetch --depth=1 origin "refs/heads/$branch"
+            # Never overwrite a changed branch or silently reuse a different checksum.
+            git show FETCH_HEAD:Casks/island.rb | cmp - Casks/island.rb
+          else
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m "$title" -- Casks/island.rb
+            git push origin "HEAD:refs/heads/$branch"
+          fi
+
+          url=$(gh pr list --state open --base main --head "$branch" \
+            --json url,isCrossRepository --jq '.[] | select(.isCrossRepository == false) | .url')
+          if [[ -z "$url" ]]; then
+            release="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$TAG"
+            digest=$(sha256sum "$RUNNER_TEMP/Island.dmg" | cut -d' ' -f1)
+            printf 'Verified [Island %s](%s) against the published SHA256SUMS.\n\nIsland.dmg SHA-256: %s\n' \
+              "$TAG" "$release" "$digest" > "$RUNNER_TEMP/cask-pr.md"
+            url=$(gh pr create --base main --head "$branch" --title "$title" \
+              --body-file "$RUNNER_TEMP/cask-pr.md")
+          fi
+          echo "### [Review the $TAG cask pull request]($url)" >> "$GITHUB_STEP_SUMMARY"
+          echo "$url"
