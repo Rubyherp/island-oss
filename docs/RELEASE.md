@@ -119,8 +119,10 @@ changes their checksums and the CI attestations only cover the original files.
 
 **Homebrew cask.** Publishing a stable release triggers [Update Homebrew cask](../.github/workflows/cask.yml).
 It reads GitHub’s latest stable release, verifies the downloaded `Island.dmg` against
-`SHA256SUMS`, and updates the version and checksum in `Casks/island.rb`. Open the link
-in the workflow summary to create the pull request. Review the diff and merge
+`SHA256SUMS`, and updates the version and checksum in `Casks/island.rb`. The GitHub Actions
+bot opens a pull request against `main` and links it in the workflow summary.
+Reruns reuse the open pull request for the same version. If GitHub prompts you,
+select **Approve workflows to run** on the pull request. Review the diff and merge
 after CI passes to make the update available through Homebrew.
 Drafts and prereleases do not trigger updates. A changed checksum for the same
 version or a downgrade fails the run. Publish a new version for a changed DMG.
